@@ -12,6 +12,8 @@ from searxng_mcp.mcp_server import (
     mcp_server,
 )
 
+EMPTY_SEARCH = {"results": [], "engine_counts": {}, "unresponsive_engines": []}
+
 
 def _setting_stub(overrides):
     """Build a stand-in for ``setting(key, default)`` driven by ``overrides``.
@@ -207,7 +209,7 @@ async def test_web_search_custom(mock_get):
             pageno=2,
             ctx=mock_ctx,
         )
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     mock_get.assert_called_once()
     args, kwargs = mock_get.call_args
     assert "https://custom.searxng.org/search" in args[0]
@@ -249,7 +251,7 @@ async def test_web_search_random_instance(mock_get):
             ctx=None,
         )
 
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, kwargs = mock_get.call_args
     assert "https://random.searx.be/search" in args[0]
 
@@ -287,7 +289,7 @@ async def test_web_search_random_instance_failure(mock_get):
             ctx=None,
         )
 
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, kwargs = mock_get.call_args
     assert "https://searx.be/search" in args[0]
 
@@ -319,7 +321,7 @@ async def test_web_search_basic_auth(mock_get):
             ctx=None,
         )
 
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, kwargs = mock_get.call_args
     assert kwargs["auth"] == ("admin", "secret")
 
@@ -379,7 +381,7 @@ async def test_web_search_prefers_embedded_over_public_fallback(mock_get):
             pageno=1,
             ctx=None,
         )
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, _kwargs = mock_get.call_args
     assert "http://127.0.0.1:18888/search" in args[0]
 
@@ -411,7 +413,7 @@ async def test_web_search_falls_back_to_searx_be_when_embedded_disabled(mock_get
             pageno=1,
             ctx=None,
         )
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, _kwargs = mock_get.call_args
     assert "https://searx.be/search" in args[0]
 
@@ -449,7 +451,7 @@ async def test_web_search_degrades_when_embedded_start_fails(mock_get):
             pageno=1,
             ctx=None,
         )
-    assert res == {"results": []}
+    assert res == EMPTY_SEARCH
     args, _kwargs = mock_get.call_args
     assert "https://searx.be/search" in args[0]
 
