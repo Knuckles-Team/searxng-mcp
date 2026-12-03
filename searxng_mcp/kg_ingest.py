@@ -11,14 +11,16 @@ dependencies, rejected records, conflicts, and transaction failures propagate as
 from __future__ import annotations
 
 import hashlib
+import hashlib
 import logging
+from pathlib import Path
 from typing import Any
 
 from scion_sdk.ingest import (
     ChangeSet,
     Document,
     Entity,
-    IngestBinding,
+    ContractSource,
     IngestError,
     KnowledgeIngest,
     Relationship,
@@ -27,7 +29,14 @@ from scion_sdk.ingest import (
 
 logger = logging.getLogger("searxng_mcp.kg")
 
-_BINDING = IngestBinding(connector="searxng-mcp", stream="searxng")
+#: The local declaration the engine must have accepted: the connector's mappings.
+_DECLARATION = Path(__file__).parent / "ontology" / "mappings" / "source.yaml"
+
+#: The contract every binding of this connector runs under; its digest is the
+#: SHA-256 of the shipped mapping declaration.
+CONTRACT = ContractSource(digest=hashlib.sha256(_DECLARATION.read_bytes()).hexdigest())
+
+_BINDING = CONTRACT.bind("searxng-mcp", "searxng")
 
 
 def _to_entity(record: dict[str, Any]) -> Entity:

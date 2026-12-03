@@ -12,9 +12,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from scion_sdk.ingest import IngestError, KnowledgeIngest
+from scion_sdk.ingest import AcceptedContract, IngestError, KnowledgeIngest
 
 from searxng_mcp.kg_ingest import (
+    CONTRACT,
     ingest_documents,
     ingest_entities,
     ingest_search_results,
@@ -31,6 +32,9 @@ class _FakeTransport:
 
     def __init__(self) -> None:
         self.requests: list[object] = []
+
+    async def accepted_contract(self, _connector: str) -> AcceptedContract:
+        return AcceptedContract(CONTRACT.digest)
 
     async def source_status(self, connector, stream):  # noqa: V107
         return SimpleNamespace(
@@ -93,7 +97,7 @@ async def test_ingest_entities_writes_nodes_and_edges(ingest):
     request = transport.requests[0]
     by_id = {r.record_id: r for r in request.records}
     assert set(by_id) == {"searxng:query:x", "searxng:engine:google"}
-    assert by_id["searxng:query:x"].mapping_reference.endswith("mappings/SearchQuery")
+    assert by_id["searxng:query:x"].mapping_reference == "contract:searxng-mcp#SearchQuery"
     assert request.relationships[0].source.record_id == "searxng:query:x"
     assert request.relationships[0].target.record_id == "searxng:engine:google"
     assert request.relationships[0].relation_reference.endswith("/fromEngine")
@@ -109,7 +113,7 @@ async def test_ingest_documents_writes_document_nodes(ingest):
     assert res == {"nodes": 1, "edges": 0}
     record = transport.requests[0].records[0]
     assert record.record_id == "searxng:result:http://a"
-    assert record.mapping_reference.endswith("mappings/Document")
+    assert record.mapping_reference == "contract:searxng-mcp#Document"
     assert record.payload["text"] == "hello"
 
 
@@ -151,15 +155,15 @@ async def test_ingest_search_results_maps_query_engine_and_results(ingest):
     # query node present with typed shape
     qids = [k for k in by_id if k.startswith("searxng:query:")]
     assert len(qids) == 1
-    assert by_id[qids[0]].mapping_reference.endswith("mappings/SearchQuery")
+    assert by_id[qids[0]].mapping_reference == "contract:searxng-mcp#SearchQuery"
     assert by_id[qids[0]].payload["queryText"] == "open source"
 
     # engine nodes typed
-    assert by_id["searxng:engine:duckduckgo"].mapping_reference.endswith(
-        "mappings/SearchEngine"
+    assert by_id["searxng:engine:duckduckgo"].mapping_reference == (
+        "contract:searxng-mcp#SearchEngine"
     )
-    assert by_id["searxng:engine:wikipedia"].mapping_reference.endswith(
-        "mappings/SearchEngine"
+    assert by_id["searxng:engine:wikipedia"].mapping_reference == (
+        "contract:searxng-mcp#SearchEngine"
     )
 
     # result documents typed + resultUrl set, empty-url result skipped.
@@ -168,7 +172,7 @@ async def test_ingest_search_results_maps_query_engine_and_results(ingest):
     # of content — the real URL survives on the non-reserved `resultUrl` field the
     # mapper also stamps. Same behavior as the retired scion-sdk guard it replaces.
     doc = by_id["searxng:result:https://ex.com/a"]
-    assert doc.mapping_reference.endswith("mappings/Document")
+    assert doc.mapping_reference == "contract:searxng-mcp#Document"
     assert doc.payload["source_uri"] == "[REDACTED_LOCATION]"
     assert doc.payload["resultUrl"] == "https://ex.com/a"
     assert "A" in doc.payload["text"] and "snippet a" in doc.payload["text"]
@@ -214,4 +218,4 @@ async def test_ingest_search_results_records_query_even_with_no_results(ingest):
     by_id = {r.record_id: r for r in transport.requests[0].records}
     qids = [k for k in by_id if k.startswith("searxng:query:")]
     assert len(qids) == 1
-    assert by_id[qids[0]].mapping_reference.endswith("mappings/SearchQuery")
+    assert by_id[qids[0]].mapping_reference == "contract:searxng-mcp#SearchQuery"
