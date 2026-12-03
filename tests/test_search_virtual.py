@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -73,3 +74,52 @@ async def test_unresponsive_engines_are_passed_through(
     body = body.get("result", body) if "results" not in body else body
     assert body["unresponsive_engines"] == [["brave", "timeout"], ["google", "CAPTCHA"]]
     assert body["engine_counts"] == {"bing": 2, "duckduckgo": 1}
+
+
+def _wikidata_engine() -> dict[str, Any]:
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    settings = yaml.safe_load((root / "settings.yml").read_text())
+    engines = [e for e in settings["engines"] if e.get("engine") == "wikidata"]
+    assert len(engines) == 1
+    return engines[0]
+
+
+@pytest.mark.spec("CONN-SEARXNG-MCP-SEARCH-R002")
+async def test_wikidata_engine_returns_entity_candidates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    engine = _wikidata_engine()
+    assert not engine.get("disabled")
+    assert not engine.get("inactive")
+    assert "list" in engine["display_type"]
+
+    entity = "http://www.wikidata.org/entity/Q42"
+    recorded = {
+        "results": [
+            {"url": entity, "title": "Douglas Adams", "engine": "wikidata"},
+        ]
+    }
+    response = MagicMock()
+    response.json.return_value = recorded
+    response.raise_for_status.return_value = None
+    monkeypatch.setattr(
+        server_module.requests, "get", lambda *_args, **_kwargs: response
+    )
+    monkeypatch.setenv("SEARXNG_INSTANCE_URL", "https://searx.example")
+    monkeypatch.setattr("sys.argv", ["searxng-mcp"])
+    ingested: list[Any] = []
+
+    async def record(*args: Any, **kwargs: Any) -> dict[str, int]:
+        ingested.append(args)
+        return {"nodes": 1}
+
+    monkeypatch.setattr(kg_ingest, "ingest_search_results", record)
+    mcp, _args, _mw, _tags = server_module.get_mcp_instance()
+    async with Client(mcp) as client:
+        result = await client.call_tool("web_search", {"query": "Douglas Adams"})
+    body = result.structured_content or {}
+    body = body.get("result", body) if "results" not in body else body
+    assert [r["url"] for r in body["results"]] == [entity]
+    assert ingested == []

@@ -810,8 +810,8 @@ engines:
     shortcut: wd
     timeout: 3.0
     weight: 2
-    # add "list" to the array to get results in the results list
-    display_type: ["infobox"]
+    # "list" returns entity matches as search results; each result URL is the entity IRI
+    display_type: ["infobox", "list"]
     tests: *tests_infobox
     categories: [general]
 

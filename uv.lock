@@ -1474,7 +1474,7 @@ mcp = [
 
 [[package]]
 name = "searxng-mcp"
-version = "2.3.9"
+version = "2.3.10"
 source = { editable = "." }
 dependencies = [
     { name = "requests" },
