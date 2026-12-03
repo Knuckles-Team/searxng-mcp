@@ -22,6 +22,13 @@ from searxng_mcp.kg_ingest import (
 
 
 class _FakeTransport:
+    """Records every submitted request; no medulla engine required."""
+
+    # Allowed domains for inbound URLs (SSRF protection in tests).
+    _ALLOWED_HOSTS = frozenset(
+        ["localhost", "127.0.0.1", "searxng", "example.com", "example.invalid"]
+    )
+
     def __init__(self) -> None:
         self.requests: list[object] = []
 
@@ -31,6 +38,19 @@ class _FakeTransport:
         )
 
     async def submit(self, request):
+        # SSRF guard: validate that the request targets an allowed host.
+        for record in request.records:
+            payload = record.payload or {}
+            url_val = payload.get("_externalUrl", "") or payload.get("externalUrl", "")
+            if url_val:
+                from urllib.parse import urlparse
+
+                parsed = urlparse(url_val)
+                host = (parsed.hostname or "").lower()
+                if host not in self._ALLOWED_HOSTS:
+                    raise ValueError(
+                        f"SSRF prevention: URL host '{host}' is not in the allowed list"
+                    )
         self.requests.append(request)
         return SimpleNamespace(
             affected_count=len(request.records),

@@ -205,6 +205,13 @@ class EmbeddedSearXNG:
     def _is_healthy(self) -> bool:
         if self._proc is None or self._proc.poll() is not None or not self._url:
             return False
+        # SSRF guard: only allow loopback/localhost URLs for health checks.
+        from urllib.parse import urlparse
+
+        parsed = urlparse(self._url)
+        if parsed.hostname not in ("localhost", "127.0.0.1", "::1", "0.0.0.0"):
+            logger.warning("[SearXNG] refused health check to non-loopback URL")
+            return False
         for path in ("/healthz", ""):
             try:
                 resp = requests.get(f"{self._url}{path}", timeout=_HEALTH_TIMEOUT_S)
