@@ -21,7 +21,7 @@ text = "MIT"
 mcp = [ "scion-sdk[mcp]>=0.14.1,<0.15",]
 all = [ "scion-sdk[mcp]>=0.14.1,<0.15",]
 test = [
-    "pytest-xdist>=3.8.0", "pytest>=9.1.1", "pytest-asyncio>=1.4.0", "pytest-cov>=7.1.0",]
+    "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0",]
 
 [project.scripts]
 searxng-mcp = "searxng_mcp.mcp_server:mcp_server"
