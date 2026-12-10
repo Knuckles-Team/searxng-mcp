@@ -74,9 +74,11 @@ def __dir__() -> list[str]:
     return sorted(list(globals().keys()) + __all__)
 
 
-from scion_sdk.connector import Connector  # noqa: E402
+from scion_sdk.connector import Connector
+
+from searxng_mcp.mcp_server import register_tools
 
 connector = Connector(
     instructions="SearXNG MCP Server — Privacy-respecting metasearch engine to find information across multiple search engines.",
-    verbose_register=register_tools,  # noqa: F821 - exposed from mcp_server above
+    verbose_register=register_tools,
 )
