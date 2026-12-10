@@ -215,7 +215,7 @@ class EmbeddedSearXNG:
         for path in ("/healthz", ""):
             try:
                 resp = requests.get(f"{self._url}{path}", timeout=_HEALTH_TIMEOUT_S)
-            except Exception as e:  # noqa: BLE001 — not up yet; try the next probe
+            except Exception as e:  # not up yet; try the next probe
                 logger.debug(
                     "[SearXNG] health probe failed: error_type=%s",
                     type(e).__name__,
@@ -233,7 +233,7 @@ class EmbeddedSearXNG:
             if self._url and self._is_healthy():
                 return self._url
             self._spawn()
-            assert self._url is not None  # noqa: S101 — set unconditionally in _spawn
+            assert self._url is not None  # set unconditionally in _spawn
             return self._url
 
     def _spawn(self) -> None:
@@ -250,7 +250,7 @@ class EmbeddedSearXNG:
             "SEARXNG_DEBUG": "false",
         }
         logger.info("[SearXNG] spawning embedded local instance")
-        self._proc = subprocess.Popen(  # noqa: S603
+        self._proc = subprocess.Popen(
             [sys.executable, "-m", "searx.webapp"],
             env=env,
             stdout=subprocess.DEVNULL,

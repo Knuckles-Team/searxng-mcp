@@ -36,7 +36,7 @@ class _FakeTransport:
     async def accepted_contract(self, _connector: str) -> AcceptedContract:
         return AcceptedContract(CONTRACT.digest)
 
-    async def source_status(self, connector, stream):  # noqa: V107
+    async def source_status(self, connector, stream):
         return SimpleNamespace(
             connector=connector, stream=stream, accepted_checkpoint=None
         )

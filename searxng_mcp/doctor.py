@@ -100,7 +100,7 @@ def verify_embedded() -> dict[str, Any]:
     try:
         url = instance.ensure_running()
         return {"ok": True, "url": url}
-    except Exception as e:  # noqa: BLE001 - report, don't crash the doctor
+    except Exception as e:  # report, don't crash the doctor
         return {"ok": False, "error": str(e)}
     finally:
         instance.stop()

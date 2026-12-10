@@ -65,7 +65,7 @@ def get_random_searxng_instance() -> str:
         if not standard_instances:
             raise ValueError("No standard SearXNG instances found")
 
-        random_instance = random.SystemRandom().choice(standard_instances)  # noqa: S311
+        random_instance = random.SystemRandom().choice(standard_instances)
         logger.info("[SearXNG] Selected a configured search instance")
         return random_instance
     except Exception as e:
@@ -89,7 +89,7 @@ def _resolve_embedded_instance() -> str:
         if not embedded_enabled():
             return ""
         return get_embedded_instance().ensure_running()
-    except Exception as e:  # noqa: BLE001 - degrade to the public fallback
+    except Exception as e:  # degrade to the public fallback
         logger.warning("Operation failed: error_type=%s", type(e).__name__)
         return ""
 
