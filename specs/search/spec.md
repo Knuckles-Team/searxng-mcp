@@ -17,6 +17,7 @@ Owned: the side effects of the `web_search` and `searxng_ingest_search` tools. N
 ## Delivery mapping
 
 Component: searxng-mcp connector
+Part: conn.knowledge.searxng-mcp — searxng-mcp
 
 Code: ../../searxng_mcp/__init__.py
 

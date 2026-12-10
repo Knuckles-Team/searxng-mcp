@@ -9,6 +9,7 @@ The `searxng-mcp` server serves its packaged skills, prompts and ontology to any
 ## Delivery mapping
 
 Component: searxng-mcp connector
+Part: conn.knowledge.searxng-mcp — searxng-mcp
 
 Code: ../../searxng_mcp/__init__.py
 
