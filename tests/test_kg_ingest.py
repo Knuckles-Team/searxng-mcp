@@ -97,7 +97,9 @@ async def test_ingest_entities_writes_nodes_and_edges(ingest):
     request = transport.requests[0]
     by_id = {r.record_id: r for r in request.records}
     assert set(by_id) == {"searxng:query:x", "searxng:engine:google"}
-    assert by_id["searxng:query:x"].mapping_reference == "contract:searxng-mcp#SearchQuery"
+    assert (
+        by_id["searxng:query:x"].mapping_reference == "contract:searxng-mcp#SearchQuery"
+    )
     assert request.relationships[0].source.record_id == "searxng:query:x"
     assert request.relationships[0].target.record_id == "searxng:engine:google"
     assert request.relationships[0].relation_reference.endswith("/fromEngine")
